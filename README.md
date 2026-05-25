@@ -8,6 +8,17 @@ Gold Gym is a desktop application built with Electron for managing gym membershi
 - Local SQLite database integration
 - Cross-platform desktop support
 
+## Screenshots
+
+### Dashboard
+![Dashboard](ScreenShots/Dashboard.png)
+
+### Add Member
+![Add Member](ScreenShots/Add-Memebr.png)
+
+### View Members
+![View Members](ScreenShots/View-Members.png)
+
 ## Getting Started
 
 ### Prerequisites
