@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Gym Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Sora:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #01040c;
+      --bg-accent: #071227;
+      --card-bg: rgba(6, 12, 25, 0.9);
+      --card-border: rgba(255, 255, 255, 0.05);
+      --text: #f4f7ff;
+      --muted: rgba(244, 247, 255, 0.65);
+      --primary: #ffb347;
+      --primary-dark: #ff8c42;
+      --accent: #5be7ff;
+      --danger: #ff6b81;
+      --danger-dark: #e84863;
+      --gradient: radial-gradient(circle at 20% 20%, #081e45, transparent 40%),
+        radial-gradient(circle at 80% 0%, #2b0b3a, transparent 35%),
+        linear-gradient(135deg, #020b1d 0%, #040714 70%, #06030f 100%);
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    ::selection {
+      background: rgba(255, 179, 71, 0.4);
+      color: #0a0d18;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Sora', sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background: #01040c;
+      position: relative;
+      overflow-x: hidden;
+      padding: 0;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: var(--gradient);
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.95;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    header {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    header h1 {
+      font-family: 'Sora', sans-serif;
+      font-size: clamp(2.2rem, 4vw, 3.4rem);
+      letter-spacing: -1.5px;
+      margin: 0;
+      background: linear-gradient(120deg, #ffffff 0%, #ffd29b 60%, #7dd3fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    header p {
+      color: rgba(244, 247, 255, 0.72);
+      max-width: 760px;
+      margin: 0;
+      font-size: 1.05rem;
+      line-height: 1.6;
+    }
+
+    /* .badge {
+      align-self: flex-start;
+      padding: 6px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 179, 71, 0.4);
+      background: rgba(255, 179, 71, 0.08);
+      color: var(--primary);
+      font-size: 0.78rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    } */
+
+    .app-logo {
+      height: 44px;
+      width: auto;
+      filter: drop-shadow(0 6px 16px rgba(0,0,0,0.45));
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      margin-bottom: 18px;
+    }
+
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 32px;
+      box-shadow: 0 25px 70px rgba(1, 4, 12, 0.85), inset 0 1px 0 rgba(255,255,255,0.05);
+      backdrop-filter: blur(32px);
+    }
+
+    .panel[data-panel="add"] {
+      padding-bottom: 20px;
+    }
+
+    h2 {
+      margin: 0 0 8px;
+      font-size: 1.45rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .subhead {
+      color: rgba(244, 247, 255, 0.65);
+      font-size: 0.96rem;
+      margin-top: -2px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 22px;
+      margin-top: 28px;
+    }
+
+    .stat-card {
+      border-radius: calc(var(--radius) - 4px);
+      padding: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      background: rgba(255, 255, 255, 0.015);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255, 179, 71, 0.2), rgba(91, 231, 255, 0));
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    .stat-card:hover::after {
+      opacity: 1;
+    }
+
+    .stat-label {
+      color: rgba(244,247,255,0.55);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+
+    .stat-value {
+      font-size: 2.35rem;
+      font-weight: 600;
+      margin-top: 6px;
+      color: #ffffff;
+    }
+
+    .actions-row {
+      margin-top: 24px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .panel[data-panel="add"] .actions-row {
+      justify-content: flex-end;
+      margin-bottom: 0;
+      padding-left: 0;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .panel-actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 28px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    button:focus-visible {
+      outline: 3px solid rgba(255, 179, 71, 0.4);
+      outline-offset: 2px;
+    }
+
+    button.primary {
+      background: linear-gradient(120deg, var(--primary), var(--accent));
+      color: #06010d;
+      box-shadow: 0 18px 30px rgba(255, 179, 71, 0.25);
+    }
+
+    button.primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 24px 36px rgba(255, 179, 71, 0.35);
+    }
+
+    button.ghost {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.25);
+      color: var(--text);
+    }
+
+    button.ghost:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    button.danger {
+      background: linear-gradient(120deg, var(--danger), var(--danger-dark));
+      color: #fff1f5;
+      box-shadow: 0 18px 30px rgba(232, 72, 99, 0.25);
+    }
+
+    button.danger:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 24px 36px rgba(232, 72, 99, 0.35);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.02);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: border 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    select option {
+      color: #0b0b0b;
+      background: #ffffff;
+    }
+
+    input::placeholder, select::placeholder {
+      color: rgba(255,255,255,0.5);
+    }
+
+    input:focus, select:focus {
+      border-color: rgba(255, 179, 71, 0.8);
+      box-shadow: 0 0 0 3px rgba(255, 179, 71, 0.15);
+      outline: none;
+    }
+
+    input[type="date"] {
+      cursor: pointer;
+      letter-spacing: 0.05em;
+      background: rgba(255,255,255,0.02);
+    }
+
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.9);
+      opacity: 0.8;
+    }
+
+    input[type="date"]:focus::-webkit-calendar-picker-indicator {
+      opacity: 1;
+    }
+
+    label.inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    label.inline input[type="checkbox"] {
+      accent-color: var(--primary-dark);
+      width: 18px;
+      height: 18px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: calc(var(--radius) - 6px);
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.4);
+      font-size: 0.92rem;
+    }
+
+    thead {
+      background: linear-gradient(120deg, rgba(255, 179, 71, 0.12), rgba(91, 231, 255, 0.08));
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      font-size: 0.74rem;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    tbody tr {
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    tbody tr:hover {
+      background: rgba(255,255,255,0.015);
+      transform: translateY(-1px);
+    }
+
+    .status-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-pill.active {
+      background: rgba(91, 231, 255, 0.18);
+      color: #7ee9ff;
+    }
+
+    .status-pill.expired {
+      background: rgba(255, 107, 129, 0.2);
+      color: #ff9fb3;
+    }
+
+    .status-pill.unpaid {
+      background: rgba(255, 99, 71, 0.18);
+      color: #ffb3a1;
+    }
+
+    .table-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .table-actions button {
+      flex: 1 1 120px;
+      padding: 10px 18px;
+    }
+
+    .input-cluster {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .pagination {
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .pagination-info {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .pagination-controls {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .pagination-controls button {
+      min-width: 120px;
+    }
+
+    .page-indicator {
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+    }
+
+    .link-button {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--accent);
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .link-button:hover {
+      color: #b8f3ff;
+    }
+
+    .file-drop {
+      border: 1px dashed rgba(255,255,255,0.25);
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      background: rgba(255,255,255,0.02);
+    }
+
+    .file-drop input {
+      border: none;
+      padding: 0;
+      background: transparent;
+    }
+
+    .file-drop small {
+      color: rgba(255,255,255,0.6);
+      font-size: 0.78rem;
+    }
+
+    .toast-container {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 1200;
+      pointer-events: none;
+    }
+
+    .toast {
+      min-width: 240px;
+      max-width: 360px;
+      padding: 14px 18px;
+      border-radius: 16px;
+      background: rgba(6, 12, 25, 0.9);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: var(--text);
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      pointer-events: auto;
+      box-shadow: 0 18px 30px rgba(0,0,0,0.35);
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast-success {
+      border-color: rgba(91, 231, 255, 0.4);
+    }
+
+    .toast-error {
+      border-color: rgba(255, 107, 129, 0.5);
+    }
+
+    .toast-info {
+      border-color: rgba(255, 179, 71, 0.4);
+    }
+
+    .confirm-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(1, 3, 10, 0.78);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 1150;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .confirm-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .confirm-dialog {
+      width: min(420px, 100%);
+      border-radius: 24px;
+      background: rgba(4, 9, 20, 0.95);
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 30px;
+      box-shadow: 0 40px 90px rgba(0,0,0,0.55);
+      text-align: center;
+      transform: translateY(8px);
+      transition: transform 0.25s ease;
+    }
+
+    .confirm-overlay.open .confirm-dialog {
+      transform: translateY(0);
+    }
+
+    .confirm-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 18px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      font-size: 1.1rem;
+    }
+
+    .confirm-icon-danger {
+      background: rgba(232, 72, 99, 0.18);
+      color: var(--danger);
+      border: 1px solid rgba(232, 72, 99, 0.4);
+    }
+
+    .confirm-icon-info {
+      background: rgba(91, 231, 255, 0.18);
+      color: var(--accent);
+      border: 1px solid rgba(91, 231, 255, 0.35);
+    }
+
+    .confirm-dialog h4 {
+      margin: 0 0 10px;
+      font-size: 1.2rem;
+      letter-spacing: 0.04em;
+    }
+
+    .confirm-dialog p {
+      margin: 0 auto 22px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .confirm-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .confirm-actions button {
+      min-width: 140px;
+    }
+
+    .photo-actions-row {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .photo-actions-row .file-drop {
+      flex: 1 1 320px;
+      margin: 0;
+    }
+
+    .photo-actions-row .actions-row {
+      flex: 0 0 auto;
+      margin-top: 0;
+    }
+
+    .edit-modal-layout {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 32px;
+      margin-top: 24px;
+    }
+
+    .edit-photo-column {
+      flex: 0 0 320px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .edit-form-column {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .edit-modal-layout .photo-preview {
+      width: 100%;
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.02);
+      min-height: 280px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .edit-modal-layout .photo-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .edit-modal-layout .file-drop {
+      flex: 1 1 auto;
+    }
+
+    @media (max-width: 768px) {
+      .edit-modal-layout {
+        flex-wrap: wrap;
+      }
+
+      .edit-photo-column,
+      .edit-form-column {
+        flex: 1 1 100%;
+      }
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(1, 3, 10, 0.85);
+      backdrop-filter: blur(12px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 32px;
+      z-index: 1000;
+      overflow: hidden;
+    }
+
+    .modal.open {
+      display: flex;
+    }
+
+    .modal-content {
+      background: rgba(3, 7, 18, 0.95);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 28px;
+      padding: 42px;
+      max-width: 1080px;
+      width: min(96vw, 1080px);
+      position: relative;
+      box-shadow: 0 40px 90px rgba(0,0,0,0.65);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: rgba(255,255,255,0.07);
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      color: var(--text);
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    .modal-grid {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 28px;
+    }
+
+    .modal-photo {
+      width: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      background: rgba(255,255,255,0.04);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 240px;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .modal-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .photo-placeholder {
+      color: rgba(255,255,255,0.4);
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      font-size: 0.8rem;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      min-height: 100vh;
+      height: auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .side-nav {
+      background: rgba(2, 5, 12, 0.85);
+      border-right: 1px solid rgba(255,255,255,0.04);
+      padding: 42px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      min-height: 100vh;
+    }
+
+    .side-nav h2 {
+      font-size: 1rem;
+      margin: 0 0 4px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.5);
+    }
+
+    .side-nav button {
+      width: 100%;
+      text-align: left;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.01);
+      color: var(--text);
+      padding: 14px 18px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      transition: border 0.2s ease, color 0.2s ease, background 0.2s ease;
+    }
+
+    .side-nav button.active, .side-nav button:hover {
+      border-color: rgba(255, 179, 71, 0.8);
+      color: var(--primary);
+      background: rgba(255,179,71,0.08);
+    }
+
+    .content-area {
+      padding: 24px 36px 32px;
+      height: auto;
+    }
+
+    .modal-details h3 {
+      margin: 0 0 8px;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 20px;
+      margin-top: 16px;
+    }
+
+    .detail-grid span {
+      display: flex;
+      flex-direction: column;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .detail-grid strong {
+      color: var(--text);
+      font-size: 1rem;
+      margin-top: 6px;
+    }
+
+    @media (max-width: 720px) {
+      .modal {
+        padding: 16px;
+      }
+
+      .modal-content {
+        padding: 24px;
+      }
+
+      .modal-grid {
+        grid-template-columns: 1fr;
+      }
+
+      body {
+        height: auto;
+        min-height: 100vh;
+        overflow: auto;
+      }
+
+      .app-shell {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+
+      .side-nav {
+        min-height: auto;
+        flex-direction: row;
+        flex-wrap: wrap;
+        padding: 24px 16px;
+      }
+
+      .content-area {
+        height: auto;
+        padding: 24px 16px 60px;
+      }
+
+      .card {
+        padding: 20px;
+      }
+
+      table {
+        font-size: 0.9rem;
+      }
+
+      th, td {
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <nav class="side-nav">
+    <div class="brand">
+      <img class="app-logo" src="assets/logo.png" alt="Gold Gym logo">
+      <div>
+        <h2>Control Hub</h2>
+      </div>
+    </div>
+    <button class="ghost" id="nav-dashboard" onclick="setActivePanel('dashboard')">Dashboard</button>
+    <button class="ghost" id="nav-add" onclick="setActivePanel('add')">Add Member</button>
+    <button class="ghost" id="nav-roster" onclick="setActivePanel('roster')">Members Table</button>
+  </nav>
+
+  <div class="content-area">
+    <div class="container">
+      <!-- <span class="badge">Operations Console</span> -->
+      <header>
+        <h1>Gold Gym Membership OS</h1>
+        <!-- <p>Monitor membership health, invoice performance, and keep your community thriving with a command center built for modern gym teams.</p> -->
+      </header>
+
+  <!-- Dashboard -->
+  <section class="card panel" data-panel="dashboard">
+    <div class="panel-header">
+      <div>
+        <h2>Pulse Dashboard</h2>
+        <p class="subhead">Realtime visibility into how your gym is performing today.</p>
+      </div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-label">Total Members</span>
+        <div class="stat-value" id="total-members">—</div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Active Members</span>
+        <div class="stat-value" id="active-members">—</div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Expired</span>
+        <div class="stat-value" id="expired-members">—</div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">This Month Income</span>
+        <div class="stat-value" id="monthly-income">—</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Add Member -->
+  <section class="card panel" data-panel="add">
+    <div class="panel-header">
+      <div>
+        <h2>Enroll A New Athlete</h2>
+        <p class="subhead">Capture essentials and drop them straight into your roster.</p>
+      </div>
+    </div>
+    <div class="form-grid">
+      <input id="full_name" placeholder="Full Name" required>
+      <input id="age" type="number" placeholder="Age" min="5" max="100">
+      <input id="weight" type="number" placeholder="Weight (kg)" step="0.1">
+      <input id="height" type="number" placeholder="Height (ft)" step="0.5">
+      <select id="blood_group">
+        <option value="">Blood Group</option>
+        <option>A+</option>
+        <option>A-</option>
+        <option>B+</option>
+        <option>B-</option>
+        <option>AB+</option>
+        <option>AB-</option>
+        <option>O+</option>
+        <option>O-</option>
+      </select>
+      <input id="cnic" type="text" placeholder="CNIC" maxlength="20">
+      <select id="gender">
+        <option value="">Gender</option>
+        <option>Male</option>
+        <option>Female</option>
+        <option>Other</option>
+      </select>
+      <input id="phone_number" placeholder="Phone Number" required>
+      <input id="address" placeholder="Address">
+      <select id="membership_plan">
+        <option>1-month</option>
+        <option>3-month</option>
+        <option>6-month</option>
+        <option>12-month</option>
+      </select>
+      <input id="join_date" type="date" required>
+      <input id="fee" type="number" placeholder="Fee Amount" step="0.01">
+      <label class="inline"><input type="checkbox" id="paid" checked> Paid</label>
+      <div class="photo-actions-row">
+        <div class="file-drop">
+          <span>Member Photo</span>
+          <input id="photo" type="file" accept="image/*">
+          <small>Accepted formats: JPG, PNG. Max 2 MB.</small>
+        </div>
+        <div class="actions-row">
+          <button class="primary" onclick="addNewMember()">Add Member</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Members Table -->
+  <section class="card panel" data-panel="roster">
+    <div class="panel-header">
+      <div>
+        <h2>Roster Intelligence</h2>
+        <p class="subhead">Search, filter, and act on member status in seconds.</p>
+      </div>
+      <div class="panel-actions">
+        <button class="danger" onclick="clearAllMembers()">Clear All Members</button>
+      </div>
+    </div>
+    <div class="input-cluster">
+      <input id="searchInput" placeholder="Search name / phone / id...">
+      <button class="primary" onclick="searchMembers()">Search</button>
+      <button class="ghost" onclick="loadMembers()">Show All</button>
+    </div>
+
+    <table id="membersTable">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Phone</th>
+          <th>Plan</th>
+          <th>Join Date</th>
+          <th>Expiry</th>
+          <th>Status</th>
+          <th>Fee</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="membersBody"></tbody>
+    </table>
+
+    <div class="pagination">
+      <span class="pagination-info" id="pagination-info">Showing 0-0 of 0</span>
+      <div class="pagination-controls">
+        <button class="ghost" id="prev-page" onclick="changePage(-1)">Previous</button>
+        <span class="page-indicator" id="page-indicator">1 / 1</span>
+        <button class="ghost" id="next-page" onclick="changePage(1)">Next</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+</div>
+
+<div id="memberModal" class="modal" aria-hidden="true">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeMemberModal()">&#10005;</button>
+    <div class="modal-grid" id="modal-body"></div>
+  </div>
+</div>
+
+<div id="editModal" class="modal" aria-hidden="true">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeEditModal()">&#10005;</button>
+    <h3 style="margin-top:0">Renew / Edit Member</h3>
+    <p class="subhead" style="margin-bottom:12px">Refresh membership details when someone pays for a new cycle.</p>
+    <div class="edit-modal-layout">
+      <div class="edit-photo-column">
+        <div class="photo-preview" id="edit_photo_preview_container">
+          <img id="edit_photo_preview" alt="Member photo preview">
+          <div class="photo-placeholder" id="edit_photo_placeholder">No Photo</div>
+        </div>
+        <div class="file-drop">
+          <span>Replace Photo</span>
+          <input id="edit_photo" type="file" accept="image/*">
+          <small>Upload JPG or PNG. Max 2 MB.</small>
+          <button class="ghost" type="button" onclick="removeEditPhoto()">Remove Photo</button>
+        </div>
+      </div>
+      <div class="edit-form-column">
+        <div class="form-grid">
+          <input id="edit_full_name" placeholder="Full Name" required>
+          <input id="edit_age" type="number" placeholder="Age" min="5" max="100">
+          <input id="edit_weight" type="number" placeholder="Weight (kg)" step="0.1">
+          <input id="edit_height" type="number" placeholder="Height (ft)" step="0.5">
+          <select id="edit_blood_group">
+            <option value="">Blood Group</option>
+            <option>A+</option>
+            <option>A-</option>
+            <option>B+</option>
+            <option>B-</option>
+            <option>AB+</option>
+            <option>AB-</option>
+            <option>O+</option>
+            <option>O-</option>
+          </select>
+          <input id="edit_phone_number" placeholder="Phone Number" required>
+          <select id="edit_gender">
+            <option value="">Gender</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+          </select>
+          <input id="edit_address" placeholder="Address">
+          <input id="edit_cnic" type="text" placeholder="CNIC">
+          <select id="edit_membership_plan">
+            <option>1-month</option>
+            <option>3-month</option>
+            <option>6-month</option>
+            <option>12-month</option>
+          </select>
+          <input id="edit_join_date" type="date">
+          <input id="edit_fee" type="number" placeholder="Fee" step="0.01">
+          <label class="inline"><input type="checkbox" id="edit_paid"> Paid</label>
+        </div>
+        <div class="actions-row">
+          <button class="primary" onclick="saveMemberEdits()">Save Changes</button>
+          <button class="ghost" type="button" onclick="closeEditModal()">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const db = require('./db.js');
+const PAGE_SIZE = 5;
+const PHOTO_SIZE_LIMIT = 2 * 1024 * 1024;
+let membersData = [];
+let currentPage = 1;
+let editingMemberId = null;
+let editingMemberRecord = null;
+let editPhotoData = null;
+let editPhotoRemove = false;
+let toastContainer = null;
+let confirmOverlayRef = null;
+
+function showToast(message, type = 'info') {
+  if (!toastContainer) {
+    toastContainer = document.createElement('div');
+    toastContainer.className = 'toast-container';
+    document.body.appendChild(toastContainer);
+  }
+
+  const toast = document.createElement('div');
+  toast.className = `toast toast-${type}`;
+  toast.textContent = message;
+  toastContainer.appendChild(toast);
+
+  requestAnimationFrame(() => {
+    toast.classList.add('visible');
+  });
+
+  setTimeout(() => {
+    toast.classList.remove('visible');
+    setTimeout(() => toast.remove(), 300);
+  }, 3200);
+}
+
+function showConfirm({
+  title = 'Are you sure?',
+  message = 'This action cannot be undone.',
+  confirmText = 'Confirm',
+  cancelText = 'Cancel',
+  tone = 'info'
+} = {}) {
+  return new Promise((resolve) => {
+    if (confirmOverlayRef) {
+      confirmOverlayRef.remove();
+      confirmOverlayRef = null;
+    }
+
+    const overlay = document.createElement('div');
+    overlay.className = 'confirm-overlay';
+    overlay.innerHTML = `
+      <div class="confirm-dialog">
+        <div class="confirm-icon ${tone === 'danger' ? 'confirm-icon-danger' : 'confirm-icon-info'}">!</div>
+        <h4>${title}</h4>
+        <p>${message}</p>
+        <div class="confirm-actions">
+          <button type="button" class="ghost" data-confirm="cancel">${cancelText}</button>
+          <button type="button" class="${tone === 'danger' ? 'danger' : 'primary'}" data-confirm="accept">${confirmText}</button>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(overlay);
+    confirmOverlayRef = overlay;
+    lockBodyScroll();
+
+    requestAnimationFrame(() => overlay.classList.add('open'));
+
+    const cancelBtn = overlay.querySelector('[data-confirm="cancel"]');
+    const acceptBtn = overlay.querySelector('[data-confirm="accept"]');
+    let settled = false;
+
+    const cleanup = (result) => {
+      if (settled) return;
+      settled = true;
+      overlay.classList.remove('open');
+
+      let overlayRemoved = false;
+      const removeOverlay = () => {
+        if (overlayRemoved) return;
+        overlayRemoved = true;
+        if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+        if (confirmOverlayRef === overlay) confirmOverlayRef = null;
+      };
+
+      const onTransitionEnd = (event) => {
+        if (event.target === overlay) {
+          overlay.removeEventListener('transitionend', onTransitionEnd);
+          removeOverlay();
+        }
+      };
+
+      overlay.addEventListener('transitionend', onTransitionEnd);
+      setTimeout(removeOverlay, 260);
+      document.removeEventListener('keydown', handleKey);
+      unlockBodyScroll();
+      resolve(result);
+    };
+
+    const handleKey = (event) => {
+      if (event.key === 'Escape') cleanup(false);
+      if (event.key === 'Enter') cleanup(true);
+    };
+
+    cancelBtn.addEventListener('click', () => cleanup(false));
+    acceptBtn.addEventListener('click', () => cleanup(true));
+    overlay.addEventListener('click', (event) => {
+      if (event.target === overlay) cleanup(false);
+    });
+    document.addEventListener('keydown', handleKey);
+  });
+}
+
+function formatCnicValue(value = '') {
+  const digits = value.replace(/[^0-9]/g, '').slice(0, 13);
+  const part1 = digits.slice(0, 5);
+  const part2 = digits.slice(5, 12);
+  const part3 = digits.slice(12);
+  return [part1, part2, part3].filter(Boolean).join('-');
+}
+
+function attachCnicMask(input) {
+  if (!input) return;
+  input.addEventListener('input', () => {
+    input.value = formatCnicValue(input.value);
+  });
+}
+
+function lockBodyScroll() {
+  document.body.style.overflow = 'hidden';
+}
+
+function unlockBodyScroll() {
+  const openModal = document.querySelector('.modal.open');
+  if (!openModal) {
+    document.body.style.overflow = '';
+  }
+}
+
+function setActivePanel(panelName) {
+  document.querySelectorAll('.panel').forEach(panel => {
+    panel.style.display = panel.dataset.panel === panelName ? '' : 'none';
+  });
+
+  document.querySelectorAll('.side-nav button').forEach(btn => {
+    btn.classList.toggle('active', btn.id === `nav-${panelName}`);
+  });
+}
+
+function setEditPhotoPreview(dataUrl) {
+  const previewImg = document.getElementById('edit_photo_preview');
+  const placeholder = document.getElementById('edit_photo_placeholder');
+  if (!previewImg || !placeholder) return;
+
+  if (dataUrl) {
+    previewImg.src = dataUrl;
+    previewImg.style.display = 'block';
+    placeholder.style.display = 'none';
+  } else {
+    previewImg.removeAttribute('src');
+    previewImg.style.display = 'none';
+    placeholder.style.display = '';
+  }
+}
+
+async function handleEditPhotoChange(event) {
+  const file = event.target.files?.[0];
+  if (!file) {
+    editPhotoData = null;
+    editPhotoRemove = false;
+    setEditPhotoPreview(editingMemberRecord?.photo_data || null);
+    return;
+  }
+
+  if (file.size > PHOTO_SIZE_LIMIT) {
+    showToast('Photo must be 2 MB or smaller.', 'error');
+    event.target.value = '';
+    return;
+  }
+
+  try {
+    const dataUrl = await readFileAsDataURL(file);
+    editPhotoData = dataUrl;
+    editPhotoRemove = false;
+    setEditPhotoPreview(dataUrl);
+  } catch (error) {
+    showToast('Unable to read photo. Please try another image.', 'error');
+    event.target.value = '';
+  }
+}
+
+function removeEditPhoto() {
+  const input = document.getElementById('edit_photo');
+  if (input) input.value = '';
+  editPhotoData = null;
+  editPhotoRemove = true;
+  setEditPhotoPreview(null);
+}
+
+function readFileAsDataURL(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error('Failed to read file')); 
+    reader.readAsDataURL(file);
+  });
+}
+
+function formatDate(dateStr) {
+  if (!dateStr) return '—';
+  return new Date(dateStr).toLocaleDateString();
+}
+
+function loadDashboard() {
+  db.getDashboardStats(stats => {
+    document.getElementById('total-members').textContent = stats.total;
+    document.getElementById('active-members').textContent = stats.active;
+    document.getElementById('expired-members').textContent = stats.expired;
+    document.getElementById('monthly-income').textContent = 
+      'PKR ' + Number(stats.monthlyIncome).toLocaleString();
+  });
+}
+
+function renderMembers(members) {
+  if (Array.isArray(members)) {
+    membersData = members;
+    currentPage = 1;
+  }
+
+  const tbody = document.getElementById('membersBody');
+  tbody.innerHTML = '';
+
+  const totalPages = Math.max(1, Math.ceil((membersData.length || 0) / PAGE_SIZE));
+  if (currentPage > totalPages) currentPage = totalPages;
+
+  const startIndex = (currentPage - 1) * PAGE_SIZE;
+  const pageMembers = membersData.slice(startIndex, startIndex + PAGE_SIZE);
+
+  if (pageMembers.length === 0) {
+    const emptyRow = document.createElement('tr');
+    emptyRow.innerHTML = '<td colspan="9" style="padding:32px; text-align:center; color: rgba(255,255,255,0.6)">No members to display</td>';
+    tbody.appendChild(emptyRow);
+    updatePaginationUI(totalPages);
+    return;
+  }
+
+  pageMembers.forEach(m => {
+    const today = new Date();
+    const expiry = new Date(m.expiry_date);
+    const isPaid = Boolean(m.paid);
+    const isExpired = expiry < today;
+    const isActive = isPaid && !isExpired;
+
+    let statusClass = 'status-pill expired';
+    let statusLabel = 'Expired';
+    if (isActive) {
+      statusClass = 'status-pill active';
+      statusLabel = 'Active';
+    } else if (!isPaid) {
+      statusClass = 'status-pill unpaid';
+      statusLabel = 'Unpaid';
+    }
+
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td><button type="button" class="link-button" onclick="openMemberModal(${m.id})">${m.id}</button></td>
+      <td><button type="button" class="link-button" onclick="openMemberModal(${m.id})">${m.full_name}</button></td>
+      <td>${m.phone_number || '—'}</td>
+      <td>${m.membership_plan}</td>
+      <td>${formatDate(m.join_date)}</td>
+      <td>${formatDate(m.expiry_date)}</td>
+      <td><span class="${statusClass}">${statusLabel}</span></td>
+      <td>PKR ${Number(m.fee||0).toLocaleString()}</td>
+      <td>
+        <div class="table-actions">
+          <button onclick="openEditModal(${m.id})" class="ghost">Renew</button>
+          <button onclick="deleteMember(${m.id})" class="danger">Delete</button>
+        </div>
+      </td>
+    `;
+    tbody.appendChild(row);
+  });
+
+  updatePaginationUI(totalPages);
+}
+
+function updatePaginationUI(totalPages) {
+  const infoEl = document.getElementById('pagination-info');
+  const indicatorEl = document.getElementById('page-indicator');
+  const prevBtn = document.getElementById('prev-page');
+  const nextBtn = document.getElementById('next-page');
+
+  if (!infoEl || !indicatorEl) return;
+
+  const totalItems = membersData.length;
+  const hasItems = totalItems > 0;
+  const start = hasItems ? (currentPage - 1) * PAGE_SIZE + 1 : 0;
+  const end = hasItems ? Math.min(currentPage * PAGE_SIZE, totalItems) : 0;
+
+  infoEl.textContent = hasItems
+    ? `Showing ${start}-${end} of ${totalItems}`
+    : 'No members to display';
+
+  indicatorEl.textContent = `${hasItems ? currentPage : 0} / ${hasItems ? totalPages : 0}`;
+
+  if (prevBtn) prevBtn.disabled = currentPage <= 1 || !hasItems;
+  if (nextBtn) nextBtn.disabled = currentPage >= totalPages || !hasItems;
+}
+
+function changePage(direction) {
+  if (!membersData.length) return;
+  const totalPages = Math.max(1, Math.ceil(membersData.length / PAGE_SIZE));
+  const nextPage = currentPage + direction;
+  if (nextPage < 1 || nextPage > totalPages) return;
+  currentPage = nextPage;
+  renderMembers();
+}
+
+function openMemberModal(id) {
+  const modal = document.getElementById('memberModal');
+  const body = document.getElementById('modal-body');
+  if (!modal || !body) return;
+  const member = membersData.find(m => m.id === id);
+  if (!member) return;
+
+  editingMemberRecord = member;
+
+  const photoSection = member.photo_data
+    ? `<img src="${member.photo_data}" alt="${member.full_name}">`
+    : '<div class="photo-placeholder">No Photo</div>';
+
+  body.innerHTML = `
+    <div class="modal-photo">${photoSection}</div>
+    <div class="modal-details">
+      <h3>${member.full_name}</h3>
+      <p class="subhead" style="margin-top:0">Member ID: ${member.id}</p>
+      <div class="detail-grid">
+        <span>Phone<strong>${member.phone_number || '—'}</strong></span>
+        <span>Age<strong>${member.age ?? '—'}</strong></span>
+        <span>Weight<strong>${member.weight ? member.weight + ' kg' : '—'}</strong></span>
+        <span>Height<strong>${member.height ? member.height + ' ft' : '—'}</strong></span>
+        <span>Blood Group<strong>${member.blood_group || '—'}</strong></span>
+        <span>CNIC<strong>${member.cnic || '—'}</strong></span>
+        <span>Gender<strong>${member.gender || '—'}</strong></span>
+        <span>Address<strong>${member.address || '—'}</strong></span>
+        <span>Plan<strong>${member.membership_plan}</strong></span>
+        <span>Join Date<strong>${formatDate(member.join_date)}</strong></span>
+        <span>Expiry<strong>${formatDate(member.expiry_date)}</strong></span>
+        <span>Fee<strong>PKR ${Number(member.fee||0).toLocaleString()}</strong></span>
+      </div>
+    </div>
+  `;
+
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden', 'false');
+  lockBodyScroll();
+}
+
+function closeMemberModal() {
+  const modal = document.getElementById('memberModal');
+  if (!modal) return;
+  modal.classList.remove('open');
+  modal.setAttribute('aria-hidden', 'true');
+  unlockBodyScroll();
+  editingMemberRecord = null;
+}
+
+function loadMembers() {
+  db.getAllMembers((err, rows) => {
+    if (err) {
+      showToast('Database error', 'error');
+      return;
+    }
+    renderMembers(rows);
+  });
+}
+
+function searchMembers() {
+  const input = document.getElementById('searchInput');
+  if (!input) {
+    showToast('Open the search window to search members.', 'info');
+    return;
+  }
+  const q = input.value.trim();
+  if (!q) return loadMembers();
+
+  if (!isNaN(q) && Number.isInteger(Number(q))) {
+    db.searchMembers(q, 'id', (err, rows) => {
+      if (rows.length > 0) return renderMembers(rows);
+      searchByNameOrPhone(q);
+    });
+  } else {
+    searchByNameOrPhone(q);
+  }
+}
+
+function searchByNameOrPhone(q) {
+  db.searchMembers(q, 'name', (err, nameRows) => {
+    if (nameRows.length > 0) return renderMembers(nameRows);
+    db.searchMembers(q, 'phone', (err, phoneRows) => {
+      renderMembers(phoneRows);
+    });
+  });
+}
+
+async function addNewMember() {
+  const data = {
+    full_name: document.getElementById('full_name').value.trim(),
+    age: document.getElementById('age').value ? Number(document.getElementById('age').value) : null,
+    weight: document.getElementById('weight').value ? Number(document.getElementById('weight').value) : null,
+    height: document.getElementById('height').value ? Number(document.getElementById('height').value) : null,
+    blood_group: document.getElementById('blood_group').value || null,
+    cnic: document.getElementById('cnic').value.trim() || null,
+    gender: document.getElementById('gender').value || null,
+    phone_number: document.getElementById('phone_number').value.trim(),
+    address: document.getElementById('address').value.trim(),
+    membership_plan: document.getElementById('membership_plan').value,
+    join_date: document.getElementById('join_date').value,
+    paid: document.getElementById('paid').checked,
+    fee: document.getElementById('fee').value ? Number(document.getElementById('fee').value) : 0
+  };
+
+  const photoInput = document.getElementById('photo');
+  if (photoInput && photoInput.files && photoInput.files[0]) {
+    const file = photoInput.files[0];
+    if (file.size > 2 * 1024 * 1024) {
+      showToast('Photo must be 2 MB or smaller.', 'error');
+      return;
+    }
+    try {
+      data.photo_data = await readFileAsDataURL(file);
+    } catch (error) {
+      showToast('Unable to read photo. Please try another image.', 'error');
+      return;
+    }
+  }
+
+  if (!data.full_name || !data.phone_number || !data.join_date) {
+    showToast('Full Name, Phone Number and Join Date are required!', 'error');
+    return;
+  }
+
+  db.addMember(data, (err) => {
+    if (err) {
+      showToast(
+        'Error adding member: ' + (err.message.includes('UNIQUE') ? 'Phone number already exists!' : err.message),
+        'error'
+      );
+      return;
+    }
+
+    showToast('Member added successfully!', 'success');
+    document.querySelectorAll('#full_name,#age,#weight,#height,#blood_group,#cnic,#phone_number,#address,#fee,#join_date').forEach(el => el.value = '');
+    if (photoInput) photoInput.value = '';
+    document.getElementById('paid').checked = true;
+    loadMembers();
+    loadDashboard();
+  });
+}
+
+async function deleteMember(id) {
+  const confirmed = await showConfirm({
+    title: 'Delete this member?',
+    message: 'The member record and any attached data will be removed permanently. This cannot be undone.',
+    confirmText: 'Delete member',
+    cancelText: 'Keep member',
+    tone: 'danger'
+  });
+
+  if (!confirmed) return;
+
+  db.deleteMember(id, (err) => {
+    if (err) {
+      showToast('Delete failed', 'error');
+      return;
+    }
+    showToast('Member deleted', 'success');
+    loadMembers();
+    loadDashboard();
+  });
+}
+
+async function clearAllMembers() {
+  const firstConfirm = await showConfirm({
+    title: 'Remove all members?',
+    message: 'Every member record will be erased and the ID counter will reset. This cannot be undone.',
+    confirmText: 'Delete everything',
+    cancelText: 'Cancel',
+    tone: 'danger'
+  });
+
+  if (!firstConfirm) return;
+
+  const secondConfirm = await showConfirm({
+    title: 'Double-check',
+    message: 'Are you absolutely sure? This action wipes all history and cannot be reversed.',
+    confirmText: 'Yes, wipe data',
+    cancelText: 'No, go back',
+    tone: 'danger'
+  });
+
+  if (!secondConfirm) return;
+
+  db.resetMembers((err) => {
+    if (err) {
+      showToast('Failed to clear members', 'error');
+      return;
+    }
+    showToast('All members removed and IDs reset', 'success');
+    loadMembers();
+    loadDashboard();
+  });
+}
+
+function openEditModal(id) {
+  const modal = document.getElementById('editModal');
+  if (!modal) return;
+  const member = membersData.find(m => m.id === id);
+  if (!member) return;
+
+  editingMemberId = id;
+  editingMemberRecord = member;
+  editPhotoData = null;
+  editPhotoRemove = false;
+
+  const setValue = (selector, value = '') => {
+    const el = document.getElementById(selector);
+    if (el) el.value = value;
+  };
+
+  setValue('edit_full_name', member.full_name || '');
+  setValue('edit_age', member.age ?? '');
+  setValue('edit_weight', member.weight ?? '');
+  setValue('edit_height', member.height ?? '');
+  setValue('edit_blood_group', member.blood_group || '');
+  setValue('edit_phone_number', member.phone_number || '');
+  setValue('edit_address', member.address || '');
+  setValue('edit_membership_plan', member.membership_plan || '1-month');
+  setValue('edit_join_date', member.join_date ? member.join_date.slice(0, 10) : '');
+  setValue('edit_fee', member.fee != null ? member.fee : '');
+  setValue('edit_gender', member.gender || '');
+  setValue('edit_cnic', formatCnicValue(member.cnic || ''));
+
+  const paidCheckbox = document.getElementById('edit_paid');
+  if (paidCheckbox) paidCheckbox.checked = Boolean(member.paid);
+
+  setEditPhotoPreview(member.photo_data || null);
+  const editPhotoInput = document.getElementById('edit_photo');
+  if (editPhotoInput) {
+    editPhotoInput.value = '';
+    editPhotoInput.onchange = handleEditPhotoChange;
+  }
+
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden', 'false');
+  lockBodyScroll();
+}
+
+function closeEditModal() {
+  const modal = document.getElementById('editModal');
+  if (!modal) return;
+  modal.classList.remove('open');
+  modal.setAttribute('aria-hidden', 'true');
+  editingMemberId = null;
+  editingMemberRecord = null;
+  editPhotoData = null;
+  editPhotoRemove = false;
+  unlockBodyScroll();
+}
+
+function saveMemberEdits() {
+  if (!editingMemberId) return;
+
+  const payload = {
+    id: editingMemberId,
+    full_name: document.getElementById('edit_full_name').value.trim(),
+    age: document.getElementById('edit_age').value ? Number(document.getElementById('edit_age').value) : null,
+    weight: document.getElementById('edit_weight').value ? Number(document.getElementById('edit_weight').value) : null,
+    height: document.getElementById('edit_height').value ? Number(document.getElementById('edit_height').value) : null,
+    blood_group: document.getElementById('edit_blood_group').value || null,
+    phone_number: document.getElementById('edit_phone_number').value.trim(),
+    address: document.getElementById('edit_address').value.trim(),
+    membership_plan: document.getElementById('edit_membership_plan').value || '1-month',
+    join_date: document.getElementById('edit_join_date').value,
+    fee: document.getElementById('edit_fee').value ? Number(document.getElementById('edit_fee').value) : 0,
+    paid: document.getElementById('edit_paid').checked,
+    gender: document.getElementById('edit_gender').value || null,
+    cnic: document.getElementById('edit_cnic').value.trim() || null
+  };
+
+  if (editPhotoData) {
+    payload.photo_data = editPhotoData;
+  } else if (editPhotoRemove) {
+    payload.photo_data = null;
+  } else if (editingMemberRecord && editingMemberRecord.photo_data) {
+    payload.photo_data = editingMemberRecord.photo_data;
+  }
+
+  if (!payload.full_name || !payload.phone_number || !payload.join_date) {
+    showToast('Full Name, Phone Number, and Join Date are required.', 'error');
+    return;
+  }
+
+  db.updateMember(payload, (err) => {
+    if (err) {
+      showToast('Update failed. ' + err.message, 'error');
+      return;
+    }
+    showToast('Member updated successfully.', 'success');
+    closeEditModal();
+    loadMembers();
+    loadDashboard();
+  });
+}
+
+function refreshAll() {
+  loadDashboard();
+  loadMembers();
+}
+
+// Initial load
+window.onload = () => {
+  loadDashboard();
+  loadMembers();
+
+  // Auto-open the native date picker for quicker input when supported
+  const joinDateInput = document.getElementById('join_date');
+  if (joinDateInput && typeof joinDateInput.showPicker === 'function') {
+    const openPicker = () => joinDateInput.showPicker();
+    joinDateInput.addEventListener('focus', openPicker);
+    joinDateInput.addEventListener('click', openPicker);
+  }
+
+  const modal = document.getElementById('memberModal');
+  if (modal) {
+    modal.addEventListener('click', (event) => {
+      if (event.target === modal) {
+        closeMemberModal();
+      }
+    });
+  }
+
+  const searchInput = document.getElementById('searchInput');
+  if (searchInput) {
+    searchInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        searchMembers();
+      }
+    });
+  }
+
+  attachCnicMask(document.getElementById('cnic'));
+
+  setActivePanel('dashboard');
+};
+</script>
+</body>
+</html>
+<!-- fix -->
